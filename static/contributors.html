@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贡献者分析 - Ascend Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0c1017;
+            --bg-secondary: #141a24;
+            --bg-card: #1a222e;
+            --bg-card-hover: #212b3a;
+            --accent-primary: #e85d04;
+            --accent-secondary: #f48c06;
+            --accent-tertiary: #ffba08;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2e3a4d;
+            --success: #22c55e;
+            --warning: #eab308;
+            --error: #ef4444;
+            --info: #3b82f6;
+            --huawei-red: #c53030;
+            --huawei-bg: rgba(197, 48, 48, 0.1);
+            --huawei-border: rgba(197, 48, 48, 0.25);
+            --huawei-light: #fc8181;
+            --external-blue: #3b82f6;
+            --external-bg: rgba(59, 130, 246, 0.1);
+            --external-border: rgba(59, 130, 246, 0.25);
+            --academic-green: #10b981;
+            --academic-bg: rgba(16, 185, 129, 0.1);
+            --academic-border: rgba(16, 185, 129, 0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .bg-effects {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(ellipse 100% 60% at 50% -10%, rgba(232, 93, 4, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 90%, rgba(244, 140, 6, 0.04) 0%, transparent 50%);
+        }
+
+        .noise {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .container { position: relative; z-index: 2; max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+
+        /* Header */
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(12, 16, 23, 0.9);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-inner { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+
+        .logo-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            background: linear-gradient(135deg, #e85d04, #f48c06);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12px; color: #fff;
+        }
+
+        .logo-text { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 18px; }
+        .logo-text span { color: var(--accent-secondary); }
+
+        .nav { display: flex; gap: 4px; }
+        .nav-item {
+            padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500;
+            color: var(--text-secondary); text-decoration: none; transition: all 0.2s;
+        }
+        .nav-item:hover { background: var(--bg-card); color: var(--text-primary); }
+        .nav-item.active { background: var(--bg-card); color: var(--accent-secondary); }
+
+        /* Hero */
+        .hero { padding: 48px 0 32px; }
+        .hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+        .hero h1 span { background: linear-gradient(135deg, #e85d04, #ffba08); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--text-secondary); font-size: 15px; max-width: 640px; }
+
+        /* Stats cards */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; transition: all 0.25s;
+        }
+        .stat-card:hover { border-color: rgba(232, 93, 4, 0.3); transform: translateY(-2px); }
+        .stat-label { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; }
+        .stat-value.orange { color: var(--accent-secondary); }
+        .stat-value.green { color: var(--success); }
+        .stat-value.blue { color: var(--info); }
+        .stat-value.red { color: var(--huawei-light); }
+        .stat-note { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+        /* Section */
+        .section { margin-bottom: 36px; }
+        .section-header {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+            padding-bottom: 12px; border-bottom: 1px solid var(--border-color);
+        }
+        .section-title { font-size: 18px; font-weight: 600; }
+        .section-badge {
+            font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .badge-huawei { background: var(--huawei-bg); color: var(--huawei-light); border: 1px solid var(--huawei-border); }
+        .badge-ecosystem { background: rgba(232, 93, 4, 0.12); color: var(--accent-secondary); border: 1px solid rgba(232, 93, 4, 0.3); }
+        .badge-external { background: var(--external-bg); color: #60a5fa; border: 1px solid var(--external-border); }
+        .badge-academic { background: var(--academic-bg); color: #34d399; border: 1px solid var(--academic-border); }
+        .section-count { font-size: 13px; color: var(--text-muted); margin-left: auto; }
+
+        /* Contributor grid */
+        .contributor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+
+        .contributor-card {
+            display: flex; align-items: center; gap: 14px;
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 16px 20px; transition: all 0.25s; cursor: pointer;
+        }
+        .contributor-card:hover {
+            border-color: rgba(232, 93, 4, 0.4);
+            background: var(--bg-card-hover);
+            transform: translateY(-1px);
+        }
+        .contributor-card.huawei:hover { border-color: var(--huawei-border); }
+        .contributor-card.external:hover { border-color: var(--external-border); }
+        .contributor-card.academic:hover { border-color: var(--academic-border); }
+
+        .contributor-avatar {
+            width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px;
+            color: #fff;
+        }
+        .avatar-huawei { background: linear-gradient(135deg, #c53030, #e53e3e); }
+        .avatar-ecosystem { background: linear-gradient(135deg, #e85d04, #f48c06); }
+        .avatar-external { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+        .avatar-academic { background: linear-gradient(135deg, #059669, #10b981); }
+
+        .contributor-info { flex: 1; min-width: 0; }
+        .contributor-name {
+            font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px;
+        }
+        .contributor-name a {
+            color: var(--text-primary); text-decoration: none;
+        }
+        .contributor-name a:hover { color: var(--accent-secondary); }
+
+        .org-tag {
+            font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+            line-height: 1.4;
+        }
+        .org-huawei { background: var(--huawei-bg); color: var(--huawei-light); }
+        .org-ecosystem { background: rgba(232, 93, 4, 0.12); color: var(--accent-secondary); }
+        .org-external { background: var(--external-bg); color: #60a5fa; }
+        .org-academic { background: var(--academic-bg); color: #34d399; }
+
+        .contributor-detail { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+        .contributor-commits {
+            text-align: right; flex-shrink: 0;
+        }
+        .commit-count {
+            font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px;
+            color: var(--text-primary);
+        }
+        .commit-label { font-size: 11px; color: var(--text-muted); }
+
+        /* Chart area */
+        .chart-section {
+            display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 32px;
+        }
+        .chart-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 24px;
+        }
+        .chart-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+
+        /* Bar chart */
+        .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+        .bar-row { display: flex; align-items: center; gap: 10px; }
+        .bar-label { width: 120px; font-size: 12px; color: var(--text-secondary); text-align: right; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bar-track { flex: 1; height: 24px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; position: relative; }
+        .bar-fill {
+            height: 100%; border-radius: 4px;
+            display: flex; align-items: center; padding-left: 8px;
+            font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 600;
+            color: #fff; transition: width 0.8s ease;
+        }
+        .bar-fill.huawei { background: linear-gradient(90deg, #c53030, #e53e3e); }
+        .bar-fill.ecosystem { background: linear-gradient(90deg, #e85d04, #f48c06); }
+        .bar-fill.external { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .bar-fill.academic { background: linear-gradient(90deg, #059669, #10b981); }
+
+        /* Donut */
+        .donut-container { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+        .donut-wrap { position: relative; width: 180px; height: 180px; }
+        .donut-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .donut-total { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; }
+        .donut-label { font-size: 11px; color: var(--text-muted); }
+
+        .legend { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .legend-dot.huawei { background: #e53e3e; }
+        .legend-dot.ecosystem { background: #f48c06; }
+        .legend-dot.external { background: #3b82f6; }
+        .legend-dot.academic { background: #10b981; }
+        .legend-value { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 13px; }
+
+        /* Footer */
+        footer {
+            text-align: center; padding: 32px 0; font-size: 12px; color: var(--text-muted);
+            border-top: 1px solid var(--border-color); margin-top: 32px;
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.6s ease forwards; opacity: 0; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(12px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .chart-section { grid-template-columns: 1fr; }
+            .contributor-grid { grid-template-columns: 1fr; }
+            .nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects"></div>
+    <div class="noise"></div>
+
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">NPU</div>
+                    <div class="logo-text">Ascend <span>Hub</span></div>
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-item">概览</a>
+                    <a href="performance.html" class="nav-item">性能测试</a>
+                    <a href="baseline.html" class="nav-item">性能基线</a>
+                    <a href="contributors.html" class="nav-item active">贡献者</a>
+                    <a href="assessment.html" class="nav-item">发版评估</a>
+                    <a href="https://github.com/vllm-project/vllm-ascend" target="_blank" class="nav-item">GitHub</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero fade-in">
+            <h1>vllm-ascend <span>贡献者分析</span></h1>
+            <p>分析 vllm-project/vllm-ascend 仓库的维护力量与组织归属，追踪华为昇腾生态的社区贡献格局</p>
+        </section>
+
+        <!-- Stats overview -->
+        <section class="stats-row fade-in delay-1">
+            <div class="stat-card">
+                <div class="stat-label">总贡献者</div>
+                <div class="stat-value orange">30+</div>
+                <div class="stat-note">代码提交者</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">华为 / 昇腾生态</div>
+                <div class="stat-value red">22</div>
+                <div class="stat-note">约 85% 贡献来自华为体系</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">已合并 PR</div>
+                <div class="stat-value green">3,540</div>
+                <div class="stat-note">持续高频迭代</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Stars / Forks</div>
+                <div class="stat-value blue">1.9k / 1.0k</div>
+                <div class="stat-note">社区关注度高</div>
+            </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="chart-section fade-in delay-2">
+            <div class="chart-card">
+                <div class="chart-title">Top 15 贡献者 Commit 数量</div>
+                <div class="bar-chart" id="bar-chart"></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">组织归属分布</div>
+                <div class="donut-container">
+                    <div class="donut-wrap">
+                        <canvas id="donut-canvas" width="180" height="180"></canvas>
+                        <div class="donut-center">
+                            <div class="donut-total">30+</div>
+                            <div class="donut-label">贡献者</div>
+                        </div>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item"><div class="legend-dot huawei"></div>华为员工<span class="legend-value">6</span></div>
+                        <div class="legend-item"><div class="legend-dot ecosystem"></div>昇腾生态<span class="legend-value">16</span></div>
+                        <div class="legend-item"><div class="legend-dot external"></div>外部企业<span class="legend-value">1</span></div>
+                        <div class="legend-item"><div class="legend-dot academic"></div>高校学生<span class="legend-value">2</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Confirmed Huawei -->
+        <section class="section fade-in delay-3">
+            <div class="section-header">
+                <div class="section-title">华为确认员工</div>
+                <span class="section-badge badge-huawei">VERIFIED</span>
+                <span class="section-count">Profile 明确标注华为 / huawei.com 邮箱</span>
+            </div>
+            <div class="contributor-grid" id="huawei-confirmed"></div>
+        </section>
+
+        <!-- Huawei ecosystem -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">昇腾生态核心贡献者</div>
+                <span class="section-badge badge-ecosystem">ECOSYSTEM</span>
+                <span class="section-count">100% 活跃于 vllm-ascend，贡献昇腾 NPU 专属代码</span>
+            </div>
+            <div class="contributor-grid" id="huawei-ecosystem"></div>
+        </section>
+
+        <!-- External -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">外部企业贡献者</div>
+                <span class="section-badge badge-external">EXTERNAL</span>
+                <span class="section-count">非华为组织</span>
+            </div>
+            <div class="contributor-grid" id="external"></div>
+        </section>
+
+        <!-- Academic -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">高校学生 / 研究者</div>
+                <span class="section-badge badge-academic">ACADEMIC</span>
+                <span class="section-count">学术机构</span>
+            </div>
+            <div class="contributor-grid" id="academic"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            数据来源: GitHub API &middot; vllm-project/vllm-ascend &middot; 分析时间 2026-04-08
+        </div>
+    </footer>
+
+    <script>
+        // ==================== Data ====================
+        const contributors = {
+            huaweiConfirmed: [
+                { login: 'shen-shanshan', commits: 84, detail: '公司: @Huawei · 东莞', url: 'https://github.com/shen-shanshan' },
+                { login: 'leo-pony', commits: 44, detail: 'Huawei Technology Co., Ltd. · 西安', url: 'https://github.com/leo-pony' },
+                { login: 'Ronald1995', commits: 24, detail: '公司: HUAWEI', url: 'https://github.com/Ronald1995' },
+                { login: 'pisceskkk', commits: 0, detail: '公司: Huawei · 上海', url: 'https://github.com/pisceskkk' },
+                { login: 'Pr0Wh1teGivee', commits: 0, detail: '公司: Huawei', url: 'https://github.com/Pr0Wh1teGivee' },
+                { login: 'weiguihua2', commits: 31, detail: '邮箱: @huawei.com', url: 'https://github.com/weiguihua2' },
+            ],
+            ecosystem: [
+                { login: 'wangxiyuan', commits: 276, detail: '项目最高贡献者 · 前 openEuler 维护者 · 东莞', role: '核心维护者', url: 'https://github.com/wangxiyuan' },
+                { login: 'Yikun', commits: 110, detail: 'vllm-ascend 负责人 · Apache Spark Committer · kunpengcompute 成员 · 西安', role: '项目负责人', url: 'https://github.com/Yikun' },
+                { login: 'Potabk', commits: 186, detail: '近期最活跃 · 核心 NPU 适配开发', role: '核心开发', url: 'https://github.com/Potabk' },
+                { login: 'MengqingCao', commits: 121, detail: '核心 NPU 适配开发', role: '核心开发', url: 'https://github.com/MengqingCao' },
+                { login: 'zhangxinyuehfad', commits: 85, detail: '活跃开发 · 文档与模型支持', role: '核心开发', url: 'https://github.com/zhangxinyuehfad' },
+                { login: 'MrZ20', commits: 48, detail: 'Ascend NPU CI/CD 基建', role: 'CI/CD', url: 'https://github.com/MrZ20' },
+                { login: 'wxsIcey', commits: 47, detail: 'Ascend fusion 相关修复', role: '开发', url: 'https://github.com/wxsIcey' },
+                { login: 'Angazenn', commits: 41, detail: 'Ascend Triton 测试', role: '开发', url: 'https://github.com/Angazenn' },
+                { login: 'linfeng-yuan', commits: 36, detail: 'Ascend Scheduler 调度器', role: '开发', url: 'https://github.com/linfeng-yuan' },
+                { login: 'yiz-liu', commits: 56, detail: 'Ascend 投机解码 (Speculative Decoding)', role: '开发', url: 'https://github.com/yiz-liu' },
+                { login: 'Meihan-chen', commits: 27, detail: 'Ascend Triton 测试', role: '开发', url: 'https://github.com/Meihan-chen' },
+                { login: 'lilinsiman', commits: 27, detail: 'EAGLE 投机解码', role: '开发', url: 'https://github.com/lilinsiman' },
+                { login: 'liziyu179', commits: 27, detail: '核心 NPU 适配', role: '开发', url: 'https://github.com/liziyu179' },
+                { login: 'menogrey', commits: 0, detail: 'Eco-Sphere 昇腾 AI 生态适配', role: '开发', url: 'https://github.com/menogrey' },
+                { login: 'realliujiaxu', commits: 0, detail: 'Eco-Sphere 昇腾 AI 生态适配', role: '开发', url: 'https://github.com/realliujiaxu' },
+                { login: 'shen-shanshan', commits: 84, detail: '华为确认员工 · 同时列入生态核心', role: '核心开发', url: 'https://github.com/shen-shanshan', hidden: true },
+            ],
+            external: [
+                { login: 'whx-sjtu', commits: 50, detail: '公司: @ROCm (AMD) · 上海交通大学', org: 'AMD', url: 'https://github.com/whx-sjtu' },
+            ],
+            academic: [
+                { login: 'shenchuxiaofugui', commits: 29, detail: '华东师范大学 · 学生', org: '华东师大', url: 'https://github.com/shenchuxiaofugui' },
+                { login: 'rjg-lyh', commits: 24, detail: '同济大学 · AI 研究生 · 上海', org: '同济大学', url: 'https://github.com/rjg-lyh' },
+            ],
+        };
+
+        // ==================== Render ====================
+        function getInitial(login) {
+            return login.charAt(0).toUpperCase();
+        }
+
+        function renderCard(c, type) {
+            const avatarClass = type === 'huawei' ? 'avatar-huawei' :
+                                type === 'ecosystem' ? 'avatar-ecosystem' :
+                                type === 'external' ? 'avatar-external' : 'avatar-academic';
+            const cardClass = type === 'huawei' ? 'huawei' :
+                              type === 'ecosystem' ? '' :
+                              type === 'external' ? 'external' : 'academic';
+            const orgTag = type === 'huawei' ? '<span class="org-tag org-huawei">Huawei</span>' :
+                           type === 'ecosystem' ? (c.role ? `<span class="org-tag org-ecosystem">${c.role}</span>` : '') :
+                           type === 'external' ? `<span class="org-tag org-external">${c.org}</span>` :
+                           `<span class="org-tag org-academic">${c.org}</span>`;
+
+            return `
+                <div class="contributor-card ${cardClass}" onclick="window.open('${c.url}', '_blank')">
+                    <div class="contributor-avatar ${avatarClass}">${getInitial(c.login)}</div>
+                    <div class="contributor-info">
+                        <div class="contributor-name">
+                            <a href="${c.url}" onclick="event.stopPropagation()">${c.login}</a>
+                            ${orgTag}
+                        </div>
+                        <div class="contributor-detail">${c.detail}</div>
+                    </div>
+                    ${c.commits > 0 ? `
+                    <div class="contributor-commits">
+                        <div class="commit-count">${c.commits}</div>
+                        <div class="commit-label">commits</div>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+
+        function renderSection(containerId, data, type) {
+            const el = document.getElementById(containerId);
+            el.innerHTML = data.filter(c => !c.hidden).map(c => renderCard(c, type)).join('');
+        }
+
+        // ==================== Bar Chart ====================
+        function renderBarChart() {
+            const top = [
+                { login: 'wangxiyuan', commits: 276, type: 'ecosystem' },
+                { login: 'Potabk', commits: 186, type: 'ecosystem' },
+                { login: 'MengqingCao', commits: 121, type: 'ecosystem' },
+                { login: 'Yikun', commits: 110, type: 'ecosystem' },
+                { login: 'zhangxinyuehfad', commits: 85, type: 'ecosystem' },
+                { login: 'shen-shanshan', commits: 84, type: 'huawei' },
+                { login: 'yiz-liu', commits: 56, type: 'ecosystem' },
+                { login: 'whx-sjtu', commits: 50, type: 'external' },
+                { login: 'MrZ20', commits: 48, type: 'ecosystem' },
+                { login: 'wxsIcey', commits: 47, type: 'ecosystem' },
+                { login: 'leo-pony', commits: 44, type: 'huawei' },
+                { login: 'Angazenn', commits: 41, type: 'ecosystem' },
+                { login: 'linfeng-yuan', commits: 36, type: 'ecosystem' },
+                { login: 'weiguihua2', commits: 31, type: 'huawei' },
+                { login: 'shenchuxiaofugui', commits: 29, type: 'academic' },
+            ];
+            const max = top[0].commits;
+            const el = document.getElementById('bar-chart');
+            el.innerHTML = top.map(t => `
+                <div class="bar-row">
+                    <div class="bar-label">${t.login}</div>
+                    <div class="bar-track">
+                        <div class="bar-fill ${t.type}" style="width: ${(t.commits / max * 100).toFixed(1)}%">${t.commits}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== Donut ====================
+        function drawDonut() {
+            const canvas = document.getElementById('donut-canvas');
+            const ctx = canvas.getContext('2d');
+            const cx = 90, cy = 90, r = 72, lineW = 16;
+            const segments = [
+                { value: 6, color: '#e53e3e' },
+                { value: 16, color: '#f48c06' },
+                { value: 1, color: '#3b82f6' },
+                { value: 2, color: '#10b981' },
+            ];
+            const total = segments.reduce((s, seg) => s + seg.value, 0);
+            let startAngle = -Math.PI / 2;
+            const gap = 0.04;
+
+            ctx.clearRect(0, 0, 180, 180);
+            segments.forEach(seg => {
+                const sweep = (seg.value / total) * Math.PI * 2 - gap;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, startAngle, startAngle + sweep);
+                ctx.strokeStyle = seg.color;
+                ctx.lineWidth = lineW;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                startAngle += sweep + gap;
+            });
+        }
+
+        // ==================== Init ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSection('huawei-confirmed', contributors.huaweiConfirmed, 'huawei');
+            renderSection('huawei-ecosystem', contributors.ecosystem, 'ecosystem');
+            renderSection('external', contributors.external, 'external');
+            renderSection('academic', contributors.academic, 'academic');
+            renderBarChart();
+            drawDonut();
+        });
+    </script>
+</body>
+</html>

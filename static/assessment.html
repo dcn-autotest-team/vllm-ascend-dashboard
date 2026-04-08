@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>独立发版评估 - Ascend Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0c1017;
+            --bg-secondary: #141a24;
+            --bg-card: #1a222e;
+            --bg-card-hover: #212b3a;
+            --accent-primary: #e85d04;
+            --accent-secondary: #f48c06;
+            --accent-tertiary: #ffba08;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2e3a4d;
+            --success: #22c55e;
+            --warning: #eab308;
+            --error: #ef4444;
+            --info: #3b82f6;
+            --risk-fatal: #dc2626;
+            --risk-high: #ef4444;
+            --risk-medium: #f59e0b;
+            --risk-low: #22c55e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans SC', 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        .bg-effects {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(ellipse 100% 60% at 50% -10%, rgba(232, 93, 4, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 90%, rgba(244, 140, 6, 0.04) 0%, transparent 50%);
+        }
+        .noise {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .container { position: relative; z-index: 2; max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+
+        /* Header */
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(12, 16, 23, 0.9);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .header-inner { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+        .logo-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            background: linear-gradient(135deg, #e85d04, #f48c06);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12px; color: #fff;
+        }
+        .logo-text { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 18px; }
+        .logo-text span { color: var(--accent-secondary); }
+        .nav { display: flex; gap: 4px; }
+        .nav-item {
+            padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500;
+            color: var(--text-secondary); text-decoration: none; transition: all 0.2s;
+        }
+        .nav-item:hover { background: var(--bg-card); color: var(--text-primary); }
+        .nav-item.active { background: var(--bg-card); color: var(--accent-secondary); }
+
+        /* Hero */
+        .hero { padding: 48px 0 24px; }
+        .hero h1 { font-size: 30px; font-weight: 700; margin-bottom: 8px; }
+        .hero h1 span { background: linear-gradient(135deg, #e85d04, #ffba08); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--text-secondary); font-size: 15px; max-width: 700px; line-height: 1.6; }
+
+        /* Section */
+        .section { margin-bottom: 32px; }
+        .section-header {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+            padding-bottom: 10px; border-bottom: 1px solid var(--border-color);
+        }
+        .section-title { font-size: 18px; font-weight: 600; }
+        .section-desc { font-size: 13px; color: var(--text-muted); }
+
+        /* Stats grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 18px 20px; transition: all 0.25s;
+        }
+        .stat-card:hover { border-color: rgba(232, 93, 4, 0.3); transform: translateY(-2px); }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; }
+        .stat-note { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+        /* Capability cards */
+        .cap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+        .cap-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; transition: all 0.25s;
+        }
+        .cap-card:hover { border-color: rgba(232, 93, 4, 0.3); transform: translateY(-1px); }
+        .cap-icon {
+            width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; margin-bottom: 12px;
+        }
+        .cap-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .cap-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+        .cap-metric {
+            margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .cap-metric-label { font-size: 11px; color: var(--text-muted); }
+        .cap-metric-value { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; }
+
+        /* Team table */
+        .team-table {
+            width: 100%; border-collapse: collapse;
+            background: var(--bg-card); border-radius: 12px; overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .team-table th {
+            text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 600;
+            color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+            background: var(--bg-secondary); border-bottom: 1px solid var(--border-color);
+        }
+        .team-table td {
+            padding: 14px 16px; font-size: 13px; color: var(--text-secondary);
+            border-bottom: 1px solid rgba(46, 58, 77, 0.5);
+        }
+        .team-table tr:last-child td { border-bottom: none; }
+        .team-table tr:hover td { background: var(--bg-card-hover); }
+        .team-table .role { font-weight: 600; color: var(--text-primary); }
+        .team-table .count { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--accent-secondary); }
+
+        /* Dependency cards */
+        .dep-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .dep-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 16px; display: flex; align-items: flex-start; gap: 12px;
+        }
+        .dep-icon {
+            width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-size: 16px; flex-shrink: 0;
+        }
+        .dep-name { font-size: 13px; font-weight: 600; }
+        .dep-version { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent-secondary); }
+        .dep-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        /* Risk cards */
+        .risk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .risk-card {
+            background: var(--bg-card); border-radius: 12px; padding: 18px;
+            display: flex; gap: 14px; transition: all 0.2s;
+        }
+        .risk-card:hover { transform: translateY(-1px); }
+        .risk-card.fatal { border: 1px solid rgba(220, 38, 38, 0.3); }
+        .risk-card.high { border: 1px solid rgba(239, 68, 68, 0.25); }
+        .risk-card.medium { border: 1px solid rgba(245, 158, 11, 0.25); }
+        .risk-level {
+            writing-mode: vertical-lr; text-orientation: mixed; letter-spacing: 2px;
+            font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 6px 2px;
+            border-radius: 4px; flex-shrink: 0;
+        }
+        .risk-level.fatal { color: var(--risk-fatal); background: rgba(220, 38, 38, 0.1); }
+        .risk-level.high { color: var(--risk-high); background: rgba(239, 68, 68, 0.08); }
+        .risk-level.medium { color: var(--risk-medium); background: rgba(245, 158, 11, 0.08); }
+        .risk-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .risk-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+        /* Phase timeline */
+        .timeline { display: flex; flex-direction: column; gap: 0; position: relative; }
+        .phase-card {
+            display: flex; gap: 20px; padding: 20px 0; position: relative;
+        }
+        .phase-line {
+            display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 48px;
+        }
+        .phase-dot {
+            width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0;
+        }
+        .phase-connector { width: 2px; flex: 1; background: var(--border-color); min-height: 20px; }
+        .phase-content {
+            flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px;
+        }
+        .phase-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .phase-name { font-size: 16px; font-weight: 600; }
+        .phase-duration {
+            font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+            background: rgba(232, 93, 4, 0.12); color: var(--accent-secondary);
+        }
+        .phase-tasks { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .phase-tasks li {
+            font-size: 13px; color: var(--text-secondary); padding-left: 18px; position: relative; line-height: 1.5;
+        }
+        .phase-tasks li::before {
+            content: ''; position: absolute; left: 0; top: 7px;
+            width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--accent-secondary);
+        }
+        .phase-tasks li.done::before { background: var(--accent-secondary); }
+
+        /* Cost table */
+        .cost-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .cost-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; text-align: center;
+        }
+        .cost-icon { font-size: 28px; margin-bottom: 10px; }
+        .cost-label { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+        .cost-value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; }
+        .cost-detail { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+
+        /* Release timeline */
+        .release-bar {
+            display: flex; align-items: center; gap: 10px; padding: 8px 0;
+        }
+        .release-ver {
+            width: 100px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600;
+            text-align: right; flex-shrink: 0;
+        }
+        .release-track { flex: 1; height: 20px; background: rgba(255,255,255,0.03); border-radius: 4px; position: relative; }
+        .release-fill {
+            position: absolute; left: 0; top: 0; height: 100%; border-radius: 4px;
+            display: flex; align-items: center; justify-content: flex-end; padding-right: 8px;
+            font-size: 10px; font-family: 'JetBrains Mono', monospace; color: #fff; font-weight: 600;
+        }
+        .release-fill.stable { background: linear-gradient(90deg, #059669, #10b981); }
+        .release-fill.rc { background: linear-gradient(90deg, #d97706, #f59e0b); }
+        .release-date { width: 80px; font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+        .release-tag {
+            font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 600;
+        }
+        .tag-stable { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .tag-rc { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .tag-skip { background: rgba(239, 68, 68, 0.12); color: #f87171; }
+
+        footer {
+            text-align: center; padding: 32px 0; font-size: 12px; color: var(--text-muted);
+            border-top: 1px solid var(--border-color); margin-top: 32px;
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.6s ease forwards; opacity: 0; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } from { opacity: 0; transform: translateY(12px); } }
+
+        @media (max-width: 768px) {
+            .stats-grid, .cap-grid { grid-template-columns: repeat(2, 1fr); }
+            .dep-grid, .risk-grid, .cost-grid { grid-template-columns: 1fr; }
+            .nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects"></div>
+    <div class="noise"></div>
+
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">NPU</div>
+                    <div class="logo-text">Ascend <span>Hub</span></div>
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-item">概览</a>
+                    <a href="performance.html" class="nav-item">性能测试</a>
+                    <a href="baseline.html" class="nav-item">性能基线</a>
+                    <a href="contributors.html" class="nav-item">贡献者</a>
+                    <a href="assessment.html" class="nav-item active">发版评估</a>
+                    <a href="https://github.com/vllm-project/vllm-ascend" target="_blank" class="nav-item">GitHub</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero -->
+        <section class="hero fade-in">
+            <h1>独立发版 <span>能力评估</span></h1>
+            <p>承接 vllm-ascend 独立维护与发版所需的核心能力、资源投入、技术风险与实施路径分析</p>
+        </section>
+
+        <!-- Stats -->
+        <section class="stats-grid fade-in delay-1">
+            <div class="stat-card">
+                <div class="stat-label">自定义算子</div>
+                <div class="stat-value" style="color: var(--accent-secondary);">25+</div>
+                <div class="stat-note">C++/AscendC 内核</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">CI Workflow</div>
+                <div class="stat-value" style="color: var(--info);">25+</div>
+                <div class="stat-note">必须跑在真实 NPU 上</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Wheel 变体</div>
+                <div class="stat-value" style="color: var(--success);">12</div>
+                <div class="stat-note">3 硬件 x 2 架构 x 2 Python</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">发版节奏</div>
+                <div class="stat-value" style="color: var(--warning);">2-3 周</div>
+                <div class="stat-note">RC 周期，稳定版不定期</div>
+            </div>
+        </section>
+
+        <!-- 6 Core Capabilities -->
+        <section class="section fade-in delay-2">
+            <div class="section-header">
+                <div class="section-title">6 项核心能力</div>
+                <div class="section-desc">独立发版不可或缺的能力基石</div>
+            </div>
+            <div class="cap-grid">
+                <div class="cap-card">
+                    <div class="cap-icon" style="background: rgba(220, 38, 38, 0.12);">🖥</div>
+                    <div class="cap-title">1. 昇腾 NPU 硬件</div>
+                    <div class="cap-desc">CI 无法模拟 NPU，所有测试必须在真实硬件上运行。需要 Atlas A2/A3 服务器 + CANN SDK 8.5.1</div>
+                    <div class="cap-metric">
+                        <span class="cap-metric-label">最低配置</span>
+                        <span class="cap-metric-value" style="color: var(--error);">A2 x2 + A3 x1</span>
+                    </div>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon" style="background: rgba(232, 93, 4, 0.12);">👥</div>
+                    <div class="cap-title">2. 专业团队</div>
+                    <div class="cap-desc">AscendC 算子开发（市场稀缺人才）+ vLLM 平台适配 + 模型集成 + CI/CD + 测试</div>
+                    <div class="cap-metric">
+                        <span class="cap-metric-label">团队规模</span>
+                        <span class="cap-metric-value" style="color: var(--accent-secondary);">6-8 人</span>
+                    </div>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon" style="background: rgba(59, 130, 246, 0.12);">🔄</div>
+                    <div class="cap-title">3. 上游追踪</div>
+                    <div class="cap-desc">vLLM 高速迭代，vllm-ascend 深度侵入其内部架构。落后 2 个版本则追赶成本指数增长</div>
+                    <div class="cap-metric">
+                        <span class="cap-metric-label">绑定关系</span>
+                        <span class="cap-metric-value" style="color: var(--info);">版本号对齐上游</span>
+                    </div>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon" style="background: rgba(16, 185, 129, 0.12);">📦</div>
+                    <div class="cap-title">4. 构建发布基建</div>
+                    <div class="cap-desc">NPU 自托管 Runner + CANN Docker 构建环境 + PyPI 发布 + 6 种 Dockerfile</div>
+                    <div class="cap-metric">
+                        <span class="cap-metric-label">发布目标</span>
+                        <span class="cap-metric-value" style="color: var(--success);">PyPI + Docker</span>
+                    </div>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon" style="background: rgba(168, 85, 247, 0.12);">🧠</div>
+                    <div class="cap-title">5. 模型生态维护</div>
+                    <div class="cap-desc">DeepSeek-V3/R1(MoE)、Qwen3、GLM-5、Kimi-K2 等持续适配，每个新模型需算子+量化+图模式</div>
+                    <div class="cap-metric">
+                        <span class="cap-metric-label">适配难度</span>
+                        <span class="cap-metric-value" style="color: #a855f7;">中 - 高</span>
+                    </div>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon" style="background: rgba(245, 158, 11, 0.12);">💬</div>
+                    <div class="cap-title">6. 社区运营</div>
+                    <div class="cap-desc">1641 个 Open Issue 需持续处理，日均 2-5 个 PR Review，文档维护，用户群支持</div>
+                    <div class="cap-metric">
+                        <span class="cap-metric-label">Issue 积压</span>
+                        <span class="cap-metric-value" style="color: var(--warning);">1,641</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">团队配置（最低 6-8 人）</div>
+            </div>
+            <table class="team-table">
+                <thead>
+                    <tr>
+                        <th>角色</th>
+                        <th>人数</th>
+                        <th>核心技能</th>
+                        <th>职责说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="role">AscendC 算子开发</td>
+                        <td class="count">2-3</td>
+                        <td>C++ / AscendC / ACLNN</td>
+                        <td>csrc/ 下 25+ 自定义算子（MoE、Attention、量化），最大技术壁垒</td>
+                    </tr>
+                    <tr>
+                        <td class="role">vLLM 平台适配</td>
+                        <td class="count">2</td>
+                        <td>Python / vLLM 内部架构</td>
+                        <td>平台插件、调度器、模型加载器、KV cache，每个 vLLM 版本跟进</td>
+                    </tr>
+                    <tr>
+                        <td class="role">模型集成</td>
+                        <td class="count">1-2</td>
+                        <td>大模型推理 / 量化</td>
+                        <td>DeepSeek/Qwen/GLM5 适配，图模式、投机解码</td>
+                    </tr>
+                    <tr>
+                        <td class="role">CI/CD + 发版</td>
+                        <td class="count">1</td>
+                        <td>Docker / GitHub Actions / PyPI</td>
+                        <td>12 种 wheel 构建、NPU Runner 维护、发版流程</td>
+                    </tr>
+                    <tr>
+                        <td class="role">测试</td>
+                        <td class="count">1</td>
+                        <td>E2E / 性能回归</td>
+                        <td>模型 x 硬件 x 量化 全覆盖</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Dependencies -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">关键依赖链</div>
+                <div class="section-desc">版本锁定，升级一个就要联动其他</div>
+            </div>
+            <div class="dep-grid">
+                <div class="dep-card">
+                    <div class="dep-icon" style="background: rgba(220, 38, 38, 0.12); color: #f87171;">🔥</div>
+                    <div>
+                        <div class="dep-name">torch / torch-npu</div>
+                        <div class="dep-version">== 2.9.0</div>
+                        <div class="dep-desc">精确锁定，华为 PyTorch 后端，无替代品</div>
+                    </div>
+                </div>
+                <div class="dep-card">
+                    <div class="dep-icon" style="background: rgba(232, 93, 4, 0.12); color: #f48c06;">⚡</div>
+                    <div>
+                        <div class="dep-name">triton-ascend</div>
+                        <div class="dep-version">== 3.2.0</div>
+                        <div class="dep-desc">Ascend 专用 Triton 分支，与上游 Triton 不兼容</div>
+                    </div>
+                </div>
+                <div class="dep-card">
+                    <div class="dep-icon" style="background: rgba(59, 130, 246, 0.12); color: #60a5fa;">🧩</div>
+                    <div>
+                        <div class="dep-name">CANN SDK</div>
+                        <div class="dep-version">8.5.1</div>
+                        <div class="dep-desc">编译+运行时必需，华为私有，驱动+固件联动升级</div>
+                    </div>
+                </div>
+                <div class="dep-card">
+                    <div class="dep-icon" style="background: rgba(16, 185, 129, 0.12); color: #34d399;">📐</div>
+                    <div>
+                        <div class="dep-name">vLLM 上游</div>
+                        <div class="dep-version">pin commit</div>
+                        <div class="dep-desc">通过 platform_plugins 深度耦合，每次发版必须适配</div>
+                    </div>
+                </div>
+                <div class="dep-card">
+                    <div class="dep-icon" style="background: rgba(168, 85, 247, 0.12); color: #c084fc;">🔢</div>
+                    <div>
+                        <div class="dep-name">numpy</div>
+                        <div class="dep-version">&lt; 2.0.0</div>
+                        <div class="dep-desc">严格上限，与 CANN 算子兼容性相关</div>
+                    </div>
+                </div>
+                <div class="dep-card">
+                    <div class="dep-icon" style="background: rgba(245, 158, 11, 0.12); color: #fbbf24;">🔧</div>
+                    <div>
+                        <div class="dep-name">transformers</div>
+                        <div class="dep-version">&gt;= 4.57.4</div>
+                        <div class="dep-desc">最低版本约束，新模型支持需要更新</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Release history -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">发版历史与节奏</div>
+                <div class="section-desc">版本号跟踪上游 vLLM，部分版本跳过稳定版</div>
+            </div>
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px;">
+                <div id="release-chart"></div>
+            </div>
+        </section>
+
+        <!-- Risks -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">关键风险矩阵</div>
+            </div>
+            <div class="risk-grid">
+                <div class="risk-card fatal">
+                    <div class="risk-level fatal">致命</div>
+                    <div>
+                        <div class="risk-title">华为断供 CANN / torch-npu</div>
+                        <div class="risk-desc">核心依赖完全掌握在华为手中。CANN SDK、torch-npu、triton-ascend 均为华为私有软件，无开源替代。一旦断供，项目无法编译和运行。</div>
+                    </div>
+                </div>
+                <div class="risk-card high">
+                    <div class="risk-level high">高</div>
+                    <div>
+                        <div class="risk-title">上游 vLLM 跟丢</div>
+                        <div class="risk-desc">vLLM 每周数十个 PR 合入，vllm-ascend 通过内部 API 深度耦合。落后超过 2 个版本，适配成本指数级增长。</div>
+                    </div>
+                </div>
+                <div class="risk-card high">
+                    <div class="risk-level high">高</div>
+                    <div>
+                        <div class="risk-title">AscendC 算子人才断层</div>
+                        <div class="risk-desc">AscendC 算子开发是华为私有技术栈，市场上人才极少。华为 22 人贡献团队如果流失，知识断层巨大。</div>
+                    </div>
+                </div>
+                <div class="risk-card medium">
+                    <div class="risk-level medium">中</div>
+                    <div>
+                        <div class="risk-title">硬件锁死</div>
+                        <div class="risk-desc">只能运行在昇腾 NPU 上，无法迁移到其他硬件。硬件采购成本高（A2/A3 服务器 100-200 万），且供应商单一。</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Investment -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">资源投入估算</div>
+            </div>
+            <div class="cost-grid">
+                <div class="cost-card">
+                    <div class="cost-icon">🖥</div>
+                    <div class="cost-label">硬件采购（初期）</div>
+                    <div class="cost-value" style="color: var(--error);">100-200 万</div>
+                    <div class="cost-detail">Atlas A2 x2 + A3 x1<br>CANN SDK 授权</div>
+                </div>
+                <div class="cost-card">
+                    <div class="cost-icon">👥</div>
+                    <div class="cost-label">团队（年度）</div>
+                    <div class="cost-value" style="color: var(--accent-secondary);">6-8 人</div>
+                    <div class="cost-detail">含算子开发 2-3 人<br>平台适配 2 人 + 其他</div>
+                </div>
+                <div class="cost-card">
+                    <div class="cost-icon">⏱</div>
+                    <div class="cost-label">首次独立发版</div>
+                    <div class="cost-value" style="color: var(--info);">3-6 月</div>
+                    <div class="cost-detail">1-2 月学习 + 2-3 月并行贡献<br>+ 独立发版流程建立</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Roadmap -->
+        <section class="section fade-in">
+            <div class="section-header">
+                <div class="section-title">建议实施路径</div>
+                <div class="section-desc">分三阶段逐步承接</div>
+            </div>
+            <div class="timeline">
+                <div class="phase-card">
+                    <div class="phase-line">
+                        <div class="phase-dot" style="background: linear-gradient(135deg, #3b82f6, #60a5fa);">1</div>
+                        <div class="phase-connector"></div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-header">
+                            <div class="phase-name">旁路学习</div>
+                            <div class="phase-duration">1-2 月</div>
+                        </div>
+                        <ul class="phase-tasks">
+                            <li>Fork 仓库，搭建内部 CI 环境</li>
+                            <li>完整走通编译、测试、发版全流程</li>
+                            <li>深度阅读 csrc/ 算子代码和 vllm_ascend/ 平台适配层</li>
+                            <li>梳理 25+ CI Workflow 的运行机制</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="phase-card">
+                    <div class="phase-line">
+                        <div class="phase-dot" style="background: linear-gradient(135deg, #e85d04, #f48c06);">2</div>
+                        <div class="phase-connector"></div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-header">
+                            <div class="phase-name">并行贡献</div>
+                            <div class="phase-duration">2-3 月</div>
+                        </div>
+                        <ul class="phase-tasks">
+                            <li>向上游提交 PR，建立社区影响力</li>
+                            <li>独立修复 Issue 中的 bug，积累领域知识</li>
+                            <li>建立内部测试矩阵（模型 x 硬件 x 量化）</li>
+                            <li>掌握 AscendC 算子开发与调试技能</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="phase-card">
+                    <div class="phase-line">
+                        <div class="phase-dot" style="background: linear-gradient(135deg, #059669, #10b981);">3</div>
+                        <div class="phase-connector" style="background: transparent;"></div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-header">
+                            <div class="phase-name">独立发版</div>
+                            <div class="phase-duration">3-6 月</div>
+                        </div>
+                        <ul class="phase-tasks">
+                            <li>建立自己的版本分支和发版节奏</li>
+                            <li>与上游保持同步但有自己的发布计划</li>
+                            <li>构建差异化能力（性能优化、新模型、稳定性）</li>
+                            <li>独立运营社区（Issue 处理、PR Review、文档）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        <section class="section fade-in">
+            <div style="background: linear-gradient(135deg, rgba(232, 93, 4, 0.08), rgba(244, 140, 6, 0.04)); border: 1px solid rgba(232, 93, 4, 0.2); border-radius: 12px; padding: 24px;">
+                <div style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">结论</div>
+                <div style="font-size: 14px; color: var(--text-secondary); line-height: 1.8;">
+                    vllm-ascend 独立发版<strong style="color: var(--text-primary);">技术上可行但门槛极高</strong>。核心挑战不在代码本身，而在于：<br>
+                    1) <strong style="color: var(--error);">硬件依赖不可替代</strong> — 必须有昇腾 NPU 服务器；<br>
+                    2) <strong style="color: var(--accent-secondary);">人才市场稀缺</strong> — AscendC 算子开发者凤毛麟角；<br>
+                    3) <strong style="color: var(--info);">上游绑定紧密</strong> — vLLM 每个版本都需要适配。<br><br>
+                    建议以<strong style="color: var(--text-primary);">「先跟跑、再并跑、后领跑」</strong>策略，通过 3-6 个月的过渡期逐步建立独立发版能力，避免一次性全面接盘带来的风险。
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">数据来源: GitHub API &middot; vllm-project/vllm-ascend &middot; 分析时间 2026-04-08</div>
+    </footer>
+
+    <script>
+        const releases = [
+            { ver: 'v0.18.0rc1', date: '04-01', type: 'rc', prs: 52 },
+            { ver: 'v0.17.0rc1', date: '03-15', type: 'rc', prs: 48 },
+            { ver: 'v0.16.0rc1', date: '03-10', type: 'skip', prs: 45 },
+            { ver: 'v0.15.0rc1', date: '02-27', type: 'skip', prs: 38 },
+            { ver: 'v0.13.0',    date: '02-05', type: 'stable', prs: 60 },
+            { ver: 'v0.14.0rc1', date: '01-26', type: 'skip', prs: 35 },
+            { ver: 'v0.13.0rc2', date: '01-24', type: 'rc', prs: 55 },
+            { ver: 'v0.13.0rc1', date: '12-27', type: 'rc', prs: 50 },
+            { ver: 'v0.11.0',    date: '12-16', type: 'stable', prs: 42 },
+            { ver: 'v0.12.0rc1', date: '12-13', type: 'skip', prs: 30 },
+        ];
+        const maxPrs = Math.max(...releases.map(r => r.prs));
+
+        document.getElementById('release-chart').innerHTML = releases.map(r => {
+            const tagClass = r.type === 'stable' ? 'tag-stable' : r.type === 'rc' ? 'tag-rc' : 'tag-skip';
+            const tagText = r.type === 'stable' ? 'Stable' : r.type === 'rc' ? 'RC' : 'RC only';
+            const fillClass = r.type === 'stable' ? 'stable' : 'rc';
+            const width = (r.prs / maxPrs * 100).toFixed(0);
+            return `
+                <div class="release-bar">
+                    <div class="release-ver">${r.ver}</div>
+                    <div class="release-track">
+                        <div class="release-fill ${fillClass}" style="width: ${width}%">${r.prs} PRs</div>
+                    </div>
+                    <span class="release-tag ${tagClass}">${tagText}</span>
+                    <div class="release-date">${r.date}</div>
+                </div>
+            `;
+        }).join('');
+    </script>
+</body>
+</html>

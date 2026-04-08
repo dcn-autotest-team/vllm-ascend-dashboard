@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性能测试数据 - Ascend Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0c1017;
+            --bg-secondary: #141a24;
+            --bg-card: #1a222e;
+            --bg-card-hover: #212b3a;
+            --accent-primary: #e85d04;
+            --accent-secondary: #f48c06;
+            --accent-tertiary: #ffba08;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2e3a4d;
+            --success: #22c55e;
+            --warning: #eab308;
+            --error: #ef4444;
+            --info: #3b82f6;
+            --gradient-fire: linear-gradient(135deg, #e85d04 0%, #f48c06 50%, #ffba08 100%);
+            --gradient-subtle: linear-gradient(145deg, rgba(232, 93, 4, 0.08) 0%, transparent 50%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .bg-effects {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 100% 60% at 50% -10%, rgba(232, 93, 4, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 90%, rgba(244, 140, 6, 0.04) 0%, transparent 50%);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(12, 16, 23, 0.9);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-fire);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--bg-primary);
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-text span {
+            color: var(--accent-primary);
+        }
+
+        .nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-item {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+
+        .nav-item.active {
+            color: var(--accent-primary);
+            background: rgba(232, 93, 4, 0.1);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 40px 0 24px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            background: var(--gradient-fire);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .select-box {
+            padding: 8px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 13px;
+            min-width: 140px;
+        }
+
+        .select-box:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .btn.primary {
+            background: var(--gradient-fire);
+            color: var(--bg-primary);
+        }
+
+        .btn.primary:hover {
+            box-shadow: 0 4px 16px rgba(232, 93, 4, 0.25);
+        }
+
+        /* Performance Table */
+        .perf-section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .perf-table-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .perf-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .perf-table th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            position: sticky;
+            top: 0;
+        }
+
+        .perf-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(46, 58, 77, 0.5);
+            font-size: 13px;
+        }
+
+        .perf-table tbody tr:hover td {
+            background: var(--bg-card-hover);
+        }
+
+        .model-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .model-cell .name {
+            font-weight: 500;
+        }
+
+        .model-cell .size {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .hardware-tag {
+            display: inline-flex;
+            padding: 4px 10px;
+            background: rgba(232, 93, 4, 0.1);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--accent-secondary);
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+
+        .metric-value.good {
+            color: var(--success);
+        }
+
+        .metric-value.medium {
+            color: var(--warning);
+        }
+
+        .metric-value.low {
+            color: var(--error);
+        }
+
+        .config-cell {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .contributor {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .contributor-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--gradient-fire);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--bg-primary);
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .upload-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .upload-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(232, 93, 4, 0.12);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .upload-form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full {
+            grid-column: span 3;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            padding: 10px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 13px;
+            width: 100%;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea.form-input {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            grid-column: span 3;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            color: var(--success);
+            font-size: 14px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Footer */
+        footer {
+            padding: 32px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .upload-form { grid-template-columns: repeat(2, 1fr); }
+            .form-group.full { grid-column: span 2; }
+            .form-actions { grid-column: span 2; }
+        }
+
+        @media (max-width: 640px) {
+            .upload-form { grid-template-columns: 1fr; }
+            .form-group.full { grid-column: span 1; }
+            .form-actions { grid-column: span 1; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-group { flex-wrap: wrap; }
+        }
+
+        /* Animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects"></div>
+
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">NPU</div>
+                    <div class="logo-text">Ascend <span>Hub</span></div>
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-item">概览</a>
+                    <a href="performance.html" class="nav-item active">性能测试</a>
+                    <a href="baseline.html" class="nav-item">性能基线</a>
+                    <a href="contributors.html" class="nav-item">贡献者</a>
+                    <a href="assessment.html" class="nav-item">发版评估</a>
+                    <a href="https://github.com/vllm-project/vllm-ascend" target="_blank" class="nav-item">GitHub</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero fade-in">
+            <h1>性能测试 <span>数据集</span></h1>
+            <p>汇集 Ascend NPU 在各模型下的推理性能数据，帮助销售快速了解硬件能力</p>
+        </section>
+
+        <!-- 上传表单 -->
+        <section class="upload-section fade-in">
+            <div class="upload-header">
+                <div class="upload-title">
+                    <div class="upload-icon">📤</div>
+                    贡献测试数据
+                </div>
+            </div>
+            <form class="upload-form" id="upload-form">
+                <div class="form-group">
+                    <label class="form-label">模型名称 *</label>
+                    <input type="text" class="form-input" id="model-name" placeholder="如: Qwen3-72B" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">模型规模</label>
+                    <input type="text" class="form-input" id="model-size" placeholder="如: 72B">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">硬件型号 *</label>
+                    <select class="form-input" id="hardware" required>
+                        <option value="">选择硬件</option>
+                        <option value="Atlas 800I A2">Atlas 800I A2</option>
+                        <option value="Atlas A2 Training">Atlas A2 Training</option>
+                        <option value="Atlas 800I A3">Atlas 800I A3</option>
+                        <option value="Atlas A3 Training">Atlas A3 Training</option>
+                        <option value="Atlas 310P">Atlas 310P</option>
+                        <option value="Atlas 300I Duo">Atlas 300I Duo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">吞吐量 (tokens/s) *</label>
+                    <input type="number" class="form-input" id="throughput" placeholder="解码吞吐量" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">首 token 延迟 (ms)</label>
+                    <input type="number" class="form-input" id="ttft" placeholder="Time to First Token">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">并发数</label>
+                    <input type="number" class="form-input" id="batch-size" placeholder="Batch Size">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">TP 大小</label>
+                    <input type="number" class="form-input" id="tp-size" placeholder="张量并行数">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">数据类型</label>
+                    <select class="form-input" id="dtype">
+                        <option value="BF16">BF16</option>
+                        <option value="FP16">FP16</option>
+                        <option value="W8A8">W8A8 量化</option>
+                        <option value="W4A8">W4A8 量化</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">输入长度 (tokens)</label>
+                    <input type="number" class="form-input" id="input-len" placeholder="Prefill 长度">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">输出长度 (tokens)</label>
+                    <input type="number" class="form-input" id="output-len" placeholder="Decode 长度">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">总序列长度</label>
+                    <input type="number" class="form-input" id="max-seq" placeholder="Max Seq Len">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">显存使用 (GB)</label>
+                    <input type="number" class="form-input" id="memory" placeholder="实际显存占用">
+                </div>
+                <div class="form-group full">
+                    <label class="form-label">测试配置 / 备注</label>
+                    <textarea class="form-input" id="notes" placeholder="描述测试环境、命令、特殊配置等"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">贡献者</label>
+                    <input type="text" class="form-input" id="contributor" placeholder="姓名或团队">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">测试日期</label>
+                    <input type="date" class="form-input" id="test-date">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">来源链接</label>
+                    <input type="url" class="form-input" id="source-link" placeholder="GitHub Issue / 文档链接">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="resetForm()">重置</button>
+                    <button type="submit" class="btn primary">提交数据</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 性能数据表 -->
+        <section class="perf-section fade-in">
+            <div class="section-header">
+                <div class="section-title">📊 性能测试数据</div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn" onclick="exportData()">导出 CSV</button>
+                    <button class="btn primary" onclick="loadSampleData()">加载示例</button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <span class="filter-label">硬件:</span>
+                    <select class="select-box" id="filter-hardware" onchange="filterData()">
+                        <option value="">全部</option>
+                        <option value="Atlas 800I A2">Atlas 800I A2</option>
+                        <option value="Atlas 310P">Atlas 310P</option>
+                        <option value="Atlas A3">Atlas A3 系列</option>
+                    </select>
+                    <span class="filter-label">模型:</span>
+                    <select class="select-box" id="filter-model" onchange="filterData()">
+                        <option value="">全部</option>
+                        <option value="Qwen">Qwen 系列</option>
+                        <option value="DeepSeek">DeepSeek 系列</option>
+                        <option value="GLM">GLM 系列</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span id="data-count" style="font-size: 13px; color: var(--text-secondary);">共 0 条数据</span>
+                </div>
+            </div>
+
+            <div class="perf-table-wrapper">
+                <table class="perf-table">
+                    <thead>
+                        <tr>
+                            <th>模型</th>
+                            <th>硬件</th>
+                            <th>吞吐量</th>
+                            <th>TTFT</th>
+                            <th>输入/输出</th>
+                            <th>配置</th>
+                            <th>显存</th>
+                            <th>贡献者</th>
+                            <th>日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="perf-tbody">
+                        <tr>
+                            <td colspan="10">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📈</div>
+                                    <div>暂无数据，请点击「加载示例」或提交新数据</div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>性能数据由社区贡献 · 仅供参考 · 实际性能因环境而异</p>
+        </div>
+    </footer>
+
+    <script>
+        // API 配置
+        const API_BASE = 'http://localhost:5000/api';
+
+        // 数据存储
+        let perfData = [];
+        let useLocalStorage = false;  // 是否使用本地存储（降级模式）
+
+        // API 请求封装
+        async function api(endpoint, options = {}) {
+            const url = API_BASE + endpoint;
+            const defaultOptions = {
+                headers: { 'Content-Type': 'application/json' },
+            };
+            if (options.body && typeof options.body === 'object') {
+                options.body = JSON.stringify(options.body);
+            }
+            try {
+                const res = await fetch(url, { ...defaultOptions, ...options });
+                return await res.json();
+            } catch (e) {
+                console.error('API error:', e);
+                return null;
+            }
+        }
+
+        // 检测后端是否可用
+        async function checkBackend() {
+            try {
+                const res = await fetch(API_BASE + '/performance', { method: 'GET' });
+                if (res.ok) {
+                    useLocalStorage = false;
+                    return true;
+                }
+            } catch (e) {
+                console.warn('Backend not available, using localStorage');
+            }
+            useLocalStorage = true;
+            perfData = JSON.parse(localStorage.getItem('ascend_perf_data') || '[]');
+            return false;
+        }
+
+        // 示例数据 - 模拟真实测试数据
+        const sampleData = [
+            // Qwen3 系列 - A2/A3 硬件
+            { model: 'Qwen3-235B-A22B', size: '235B MoE', hardware: 'Atlas 800I A3', throughput: 125, ttft: 85, batchSize: 64, tpSize: 4, dtype: 'BF16', memory: 185, inputLen: 1024, outputLen: 512, maxSeq: 8192, contributor: 'qwen-team', date: '2026-04-03', notes: 'MoE架构, 22B激活参数' },
+            { model: 'Qwen3-72B', size: '72B', hardware: 'Atlas 800I A2', throughput: 88, ttft: 115, batchSize: 32, tpSize: 4, dtype: 'BF16', memory: 145, inputLen: 2048, outputLen: 256, maxSeq: 8192, contributor: 'qwen-team', date: '2026-04-02', notes: 'TP=4, 长上下文' },
+            { model: 'Qwen3-72B', size: '72B', hardware: 'Atlas 800I A2', throughput: 142, ttft: 78, batchSize: 48, tpSize: 4, dtype: 'W8A8', memory: 78, inputLen: 1024, outputLen: 128, maxSeq: 4096, contributor: 'qwen-team', date: '2026-04-01', notes: 'W8A8量化, 性能+60%' },
+            { model: 'Qwen3-32B', size: '32B', hardware: 'Atlas 800I A2', throughput: 168, ttft: 72, batchSize: 64, tpSize: 2, dtype: 'BF16', memory: 68, inputLen: 2048, outputLen: 512, maxSeq: 8192, contributor: 'qwen-team', date: '2026-03-30', notes: 'TP=2, 平衡配置' },
+            { model: 'Qwen3-14B', size: '14B', hardware: 'Atlas 800I A2', throughput: 285, ttft: 45, batchSize: 128, tpSize: 1, dtype: 'BF16', memory: 28, inputLen: 512, outputLen: 256, maxSeq: 4096, contributor: 'qwen-team', date: '2026-03-28', notes: '单卡高吞吐' },
+            { model: 'Qwen3-7B', size: '7B', hardware: 'Atlas 800I A2', throughput: 420, ttft: 32, batchSize: 256, tpSize: 1, dtype: 'BF16', memory: 14, inputLen: 256, outputLen: 128, maxSeq: 4096, contributor: 'qwen-team', date: '2026-03-26', notes: '小模型极限吞吐' },
+
+            // Qwen3 系列 - 310P 边缘
+            { model: 'Qwen3-14B', size: '14B', hardware: 'Atlas 310P', throughput: 48, ttft: 165, batchSize: 16, tpSize: 1, dtype: 'W8A8', memory: 7.5, inputLen: 512, outputLen: 128, maxSeq: 2048, contributor: 'edge-team', date: '2026-03-25', notes: '310P边缘部署' },
+            { model: 'Qwen3-7B', size: '7B', hardware: 'Atlas 310P', throughput: 82, ttft: 88, batchSize: 32, tpSize: 1, dtype: 'W8A8', memory: 4.2, inputLen: 1024, outputLen: 256, maxSeq: 4096, contributor: 'edge-team', date: '2026-03-24', notes: '310P W8A8' },
+            { model: 'Qwen3-4B', size: '4B', hardware: 'Atlas 310P', throughput: 125, ttft: 55, batchSize: 48, tpSize: 1, dtype: 'W8A8', memory: 2.5, inputLen: 512, outputLen: 128, maxSeq: 2048, contributor: 'edge-team', date: '2026-03-22', notes: '310P小模型' },
+            { model: 'Qwen3-1.8B', size: '1.8B', hardware: 'Atlas 310P', throughput: 210, ttft: 28, batchSize: 64, tpSize: 1, dtype: 'W8A8', memory: 1.2, inputLen: 256, outputLen: 64, maxSeq: 1024, contributor: 'edge-team', date: '2026-03-20', notes: '极小模型' },
+
+            // Qwen3-VL 多模态
+            { model: 'Qwen3-VL-72B', size: '72B', hardware: 'Atlas 800I A3', throughput: 68, ttft: 180, batchSize: 32, tpSize: 4, dtype: 'BF16', memory: 160, inputLen: 2048, outputLen: 512, maxSeq: 8192, contributor: 'mm-team', date: '2026-04-01', notes: '多模态, Flash Comm V1' },
+            { model: 'Qwen3-VL-7B', size: '7B', hardware: 'Atlas 800I A2', throughput: 52, ttft: 195, batchSize: 16, tpSize: 1, dtype: 'BF16', memory: 18, inputLen: 1024, outputLen: 256, maxSeq: 4096, contributor: 'mm-team', date: '2026-03-28', notes: '多模态视觉' },
+
+            // DeepSeek 系列
+            { model: 'DeepSeek-V3-671B', size: '671B MoE', hardware: 'Atlas A3 Training', throughput: 32, ttft: 420, batchSize: 12, tpSize: 8, dtype: 'W8A8', memory: 485, inputLen: 4096, outputLen: 1024, maxSeq: 65536, contributor: 'ds-team', date: '2026-03-20', notes: 'MoE, TP=8, EP=2' },
+            { model: 'DeepSeek-V3.1-671B', size: '671B MoE', hardware: 'Atlas A3 Training', throughput: 38, ttft: 360, batchSize: 16, tpSize: 8, dtype: 'W8A8', memory: 510, inputLen: 2048, outputLen: 512, maxSeq: 65536, contributor: 'ds-team', date: '2026-04-02', notes: 'V3.1优化版' },
+            { model: 'DeepSeek-V3.2-685B', size: '685B MoE', hardware: 'Atlas A3 Training', throughput: 35, ttft: 380, batchSize: 14, tpSize: 8, dtype: 'W8A8', memory: 520, inputLen: 4096, outputLen: 2048, maxSeq: 160000, contributor: 'ds-team', date: '2026-04-03', notes: 'V3.2, 160k上下文' },
+            { model: 'DeepSeek-R1-671B', size: '671B MoE', hardware: 'Atlas A3 Training', throughput: 28, ttft: 450, batchSize: 8, tpSize: 8, dtype: 'W8A8', memory: 480, inputLen: 2048, outputLen: 8192, maxSeq: 128000, contributor: 'ds-team', date: '2026-03-18', notes: '推理模型, 长输出' },
+
+            // DeepSeek 小模型
+            { model: 'DeepSeek-V3-Lite-16B', size: '16B', hardware: 'Atlas 800I A2', throughput: 245, ttft: 52, batchSize: 96, tpSize: 2, dtype: 'BF16', memory: 32, inputLen: 1024, outputLen: 256, maxSeq: 8192, contributor: 'ds-team', date: '2026-03-25', notes: 'Lite高性价比' },
+
+            // GLM 系列
+            { model: 'GLM-5-130B', size: '130B', hardware: 'Atlas 800I A3', throughput: 72, ttft: 135, batchSize: 32, tpSize: 4, dtype: 'BF16', memory: 260, inputLen: 4096, outputLen: 1024, maxSeq: 198000, contributor: 'zhipu-team', date: '2026-03-30', notes: '198k超长上下文' },
+            { model: 'GLM-5-65B', size: '65B', hardware: 'Atlas 800I A2', throughput: 98, ttft: 95, batchSize: 48, tpSize: 2, dtype: 'BF16', memory: 130, inputLen: 2048, outputLen: 512, maxSeq: 128000, contributor: 'zhipu-team', date: '2026-03-28', notes: 'GLM-5中规模' },
+            { model: 'GLM-4-Plus-9B', size: '9B', hardware: 'Atlas 800I A2', throughput: 320, ttft: 38, batchSize: 128, tpSize: 1, dtype: 'BF16', memory: 18, inputLen: 512, outputLen: 256, maxSeq: 8192, contributor: 'zhipu-team', date: '2026-03-22', notes: 'GLM-4 Plus' },
+
+            // Llama 系列
+            { model: 'Llama-3.3-70B', size: '70B', hardware: 'Atlas 800I A2', throughput: 95, ttft: 105, batchSize: 32, tpSize: 4, dtype: 'BF16', memory: 140, inputLen: 2048, outputLen: 512, maxSeq: 8192, contributor: 'llama-team', date: '2026-03-24', notes: 'Llama 3.3' },
+            { model: 'Llama-3.2-8B', size: '8B', hardware: 'Atlas 800I A2', throughput: 380, ttft: 35, batchSize: 192, tpSize: 1, dtype: 'BF16', memory: 16, inputLen: 512, outputLen: 128, maxSeq: 4096, contributor: 'llama-team', date: '2026-03-20', notes: '小模型高吞吐' },
+            { model: 'Llama-3.2-3B', size: '3B', hardware: 'Atlas 310P', throughput: 145, ttft: 48, batchSize: 56, tpSize: 1, dtype: 'W8A8', memory: 1.8, inputLen: 256, outputLen: 64, maxSeq: 2048, contributor: 'edge-team', date: '2026-03-18', notes: '310P边缘' },
+
+            // Qwen2.5 系列 (稳定版)
+            { model: 'Qwen2.5-72B', size: '72B', hardware: 'Atlas 800I A2', throughput: 82, ttft: 125, batchSize: 32, tpSize: 4, dtype: 'BF16', memory: 145, inputLen: 2048, outputLen: 256, maxSeq: 8192, contributor: 'qwen-team', date: '2026-03-15', notes: '稳定版, 生产推荐' },
+            { model: 'Qwen2.5-32B', size: '32B', hardware: 'Atlas 800I A2', throughput: 155, ttft: 78, batchSize: 64, tpSize: 2, dtype: 'BF16', memory: 65, inputLen: 1024, outputLen: 512, maxSeq: 8192, contributor: 'qwen-team', date: '2026-03-12', notes: '稳定版' },
+            { model: 'Qwen2.5-14B', size: '14B', hardware: 'Atlas 800I A2', throughput: 268, ttft: 48, batchSize: 112, tpSize: 1, dtype: 'BF16', memory: 28, inputLen: 512, outputLen: 256, maxSeq: 4096, contributor: 'qwen-team', date: '2026-03-10', notes: '单卡高吞吐' },
+            { model: 'Qwen2.5-7B', size: '7B', hardware: 'Atlas 800I A2', throughput: 395, ttft: 34, batchSize: 224, tpSize: 1, dtype: 'BF16', memory: 14, inputLen: 256, outputLen: 128, maxSeq: 4096, contributor: 'qwen-team', date: '2026-03-08', notes: '小模型最优' },
+
+            // 300I Duo 特殊场景
+            { model: 'Qwen3-7B', size: '7B', hardware: 'Atlas 300I Duo', throughput: 65, ttft: 120, batchSize: 24, tpSize: 1, dtype: 'W8A8', memory: 8, inputLen: 512, outputLen: 128, maxSeq: 2048, contributor: 'duo-team', date: '2026-03-15', notes: '300I Duo双芯' },
+            { model: 'Qwen2.5-14B', size: '14B', hardware: 'Atlas 300I Duo', throughput: 95, ttft: 85, batchSize: 32, tpSize: 2, dtype: 'W8A8', memory: 14, inputLen: 1024, outputLen: 256, maxSeq: 4096, contributor: 'duo-team', date: '2026-03-12', notes: 'Duo双芯推理' },
+
+            // 长上下文测试
+            { model: 'Qwen3-72B', size: '72B', hardware: 'Atlas 800I A3', throughput: 45, ttft: 850, batchSize: 8, tpSize: 4, dtype: 'BF16', memory: 155, inputLen: 32768, outputLen: 1024, maxSeq: 128000, contributor: 'long-ctx-team', date: '2026-03-25', notes: '32k输入长上下文' },
+            { model: 'GLM-5-130B', size: '130B', hardware: 'Atlas 800I A3', throughput: 28, ttft: 1200, batchSize: 4, tpSize: 4, dtype: 'BF16', memory: 280, inputLen: 65536, outputLen: 2048, maxSeq: 198000, contributor: 'long-ctx-team', date: '2026-03-20', notes: '64k超长上下文测试' },
+        ];
+
+        // 渲染表格
+        function renderTable(data) {
+            const tbody = document.getElementById('perf-tbody');
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <div class="empty-icon">📈</div>
+                                <div>暂无数据，请点击「加载示例」或提交新数据</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('data-count').textContent = '共 0 条数据';
+                return;
+            }
+
+            tbody.innerHTML = data.map((row, i) => {
+                const throughputClass = row.throughput > 100 ? 'good' : row.throughput > 50 ? 'medium' : 'low';
+                const ioLen = `${row.inputLen || '-'} / ${row.outputLen || '-'}`;
+                const config = `TP=${row.tpSize || 1}, BS=${row.batchSize || '-'}, ${row.dtype}`;
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <span class="name">${row.model}</span>
+                                <span class="size">${row.size || ''}</span>
+                            </div>
+                        </td>
+                        <td><span class="hardware-tag">${row.hardware}</span></td>
+                        <td><span class="metric-value ${throughputClass}">${row.throughput} t/s</span></td>
+                        <td><span class="metric-value">${row.ttft ? row.ttft + ' ms' : '-'}</span></td>
+                        <td><span class="config-cell" title="输入/输出长度">${ioLen}</span></td>
+                        <td><span class="config-cell" title="TP大小 / 并发数 / 数据类型">${config}</span></td>
+                        <td><span class="metric-value">${row.memory ? row.memory + ' GB' : '-'}</span></td>
+                        <td>
+                            <div class="contributor">
+                                <div class="contributor-avatar">${(row.contributor || '?')[0].toUpperCase()}</div>
+                                <span>${row.contributor || '匿名'}</span>
+                            </div>
+                        </td>
+                        <td style="font-size: 12px; color: var(--text-muted);">${row.date || '-'}</td>
+                        <td>
+                            <div class="actions-cell">
+                                <button class="action-btn" onclick="viewDetail(${i})">详情</button>
+                                <button class="action-btn" onclick="deleteRow(${i})">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('data-count').textContent = `共 ${data.length} 条数据`;
+        }
+
+        // 筛选
+        function filterData() {
+            const hw = document.getElementById('filter-hardware').value;
+            const model = document.getElementById('filter-model').value;
+
+            let filtered = perfData;
+
+            if (hw) {
+                filtered = filtered.filter(d => d.hardware.includes(hw));
+            }
+
+            if (model) {
+                filtered = filtered.filter(d => d.model.includes(model));
+            }
+
+            renderTable(filtered);
+        }
+
+        // 加载示例
+        async function loadSampleData() {
+            if (useLocalStorage) {
+                perfData = [...sampleData];
+                localStorage.setItem('ascend_perf_data', JSON.stringify(perfData));
+                renderTable(perfData);
+                showToast('已加载示例数据 (本地存储)');
+            } else {
+                const res = await api('/performance/import', { method: 'POST', body: sampleData });
+                if (res && res.success) {
+                    await loadData();
+                    showToast(`已导入 ${res.imported} 条数据`);
+                } else {
+                    showToast('导入失败');
+                }
+            }
+        }
+
+        // 加载数据
+        async function loadData() {
+            if (useLocalStorage) {
+                perfData = JSON.parse(localStorage.getItem('ascend_perf_data') || '[]');
+            } else {
+                const res = await api('/performance');
+                if (res && res.success) {
+                    perfData = res.data;
+                }
+            }
+            renderTable(perfData);
+        }
+
+        // 提交表单
+        document.getElementById('upload-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const newRow = {
+                model: document.getElementById('model-name').value,
+                size: document.getElementById('model-size').value,
+                hardware: document.getElementById('hardware').value,
+                throughput: parseFloat(document.getElementById('throughput').value),
+                ttft: parseFloat(document.getElementById('ttft').value) || null,
+                batchSize: parseInt(document.getElementById('batch-size').value) || null,
+                tpSize: parseInt(document.getElementById('tp-size').value) || 1,
+                dtype: document.getElementById('dtype').value,
+                inputLen: parseInt(document.getElementById('input-len').value) || null,
+                outputLen: parseInt(document.getElementById('output-len').value) || null,
+                maxSeq: parseInt(document.getElementById('max-seq').value) || null,
+                memory: parseFloat(document.getElementById('memory').value) || null,
+                notes: document.getElementById('notes').value,
+                contributor: document.getElementById('contributor').value || '匿名',
+                date: document.getElementById('test-date').value || new Date().toISOString().split('T')[0],
+                source: document.getElementById('source-link').value
+            };
+
+            if (useLocalStorage) {
+                perfData.unshift(newRow);
+                localStorage.setItem('ascend_perf_data', JSON.stringify(perfData));
+                renderTable(perfData);
+                showToast('数据已保存 (本地)');
+            } else {
+                const res = await api('/performance', { method: 'POST', body: newRow });
+                if (res && res.success) {
+                    await loadData();
+                    showToast('数据已保存');
+                } else {
+                    showToast('保存失败');
+                }
+            }
+            resetForm();
+        });
+
+        function resetForm() {
+            document.getElementById('upload-form').reset();
+        }
+
+        async function deleteRow(index) {
+            if (!confirm('确定删除这条数据？')) return;
+
+            if (useLocalStorage) {
+                perfData.splice(index, 1);
+                localStorage.setItem('ascend_perf_data', JSON.stringify(perfData));
+                renderTable(perfData);
+                showToast('已删除');
+            } else {
+                const record = perfData[index];
+                if (!record || !record.id) {
+                    showToast('无法删除: 缺少 ID');
+                    return;
+                }
+                const res = await api(`/performance/${record.id}`, { method: 'DELETE' });
+                if (res && res.success) {
+                    await loadData();
+                    showToast('已删除');
+                } else {
+                    showToast('删除失败');
+                }
+            }
+        }
+
+        function viewDetail(index) {
+            const row = perfData[index];
+            const ioLen = `${row.inputLen || '-'} / ${row.outputLen || '-'}`;
+            const config = `TP=${row.tpSize || 1}, BS=${row.batchSize || '-'}, ${row.dtype}`;
+            alert(`模型: ${row.model}\n规模: ${row.size || '-'}\n硬件: ${row.hardware}\n吞吐量: ${row.throughput} tokens/s\nTTFT: ${row.ttft || '-'} ms\n输入/输出: ${ioLen}\n最大序列: ${row.maxSeq || '-'}\n配置: ${config}\n显存: ${row.memory || '-'} GB\n备注: ${row.notes || '无'}`);
+        }
+
+        function exportData() {
+            if (perfData.length === 0) {
+                alert('暂无数据可导出');
+                return;
+            }
+
+            const headers = ['模型', '规模', '硬件', '吞吐量', 'TTFT', '输入长度', '输出长度', '最大序列', 'Batch', 'TP', '类型', '显存', '贡献者', '日期', '备注'];
+            const csv = [
+                headers.join(','),
+                ...perfData.map(d => [
+                    d.model, d.size, d.hardware, d.throughput, d.ttft, d.inputLen, d.outputLen, d.maxSeq, d.batchSize, d.tpSize, d.dtype, d.memory, d.contributor, d.date, d.notes
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ascend_perf_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showToast('已导出 CSV');
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 显示加载状态
+            renderTable([]);
+
+            // 检测后端服务
+            const backendAvailable = await checkBackend();
+            if (backendAvailable) {
+                await loadData();
+                showToast('已连接后端服务');
+            } else {
+                // 降级到本地存储
+                if (perfData.length === 0) {
+                    perfData = [...sampleData];
+                    localStorage.setItem('ascend_perf_data', JSON.stringify(perfData));
+                }
+                renderTable(perfData);
+                showToast('使用本地存储模式');
+            }
+
+            document.getElementById('test-date').value = new Date().toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>

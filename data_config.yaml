@@ -1,0 +1,38 @@
+# 性能基线数据配置
+# 添加新的数据源时，在此文件中配置路径
+
+data_sources:
+  # vLLM_Ascend 性能基线
+  - name: "vLLM_Ascend 0.11.0"
+    path: "F:/资料/2025/性能数据/昇腾大模型推理性能基线--vLLM_Ascend（0.11.0）-25.1124-刷新1125.xlsx"
+    enabled: true
+    sheets: []  # 空表示处理所有 sheet
+
+  # MindIE 性能基线
+  - name: "MindIE 2.2.RC1"
+    path: "F:/资料/2025/性能数据/昇腾推理25.2.RC1大模型推理性能基线-MindIE 2.2.RC1-25.1124.xlsx"
+    enabled: true
+    sheets: []  # 空表示处理所有 sheet
+
+# 硬件分类规则（可扩展）
+hardware_rules:
+  - pattern: "A2单机"
+    result: "Atlas 800I A2 单机"
+  - pattern: "A2双机"
+    result: "Atlas 800I A2 双机"
+  - pattern: "A3单机"
+    result: "Atlas 800I A3 单机"
+  - pattern: "A3双机"
+    result: "Atlas 800I A3 双机"
+  - pattern: "Duo"
+    result: "Atlas 300I Duo"
+  - pattern: "300V"
+    result: "Atlas 300V"
+  - pattern: "G8600"
+    result: "Atlas 800I A2 (P/D分离)"
+
+# 输出配置
+output:
+  data_dir: "data"
+  baseline_file: "baseline.json"
+  full_file: "baseline_full.json"

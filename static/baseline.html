@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性能基线数据 - Ascend Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0c1017;
+            --bg-secondary: #141a24;
+            --bg-card: #1a222e;
+            --bg-card-hover: #212b3a;
+            --accent-primary: #e85d04;
+            --accent-secondary: #f48c06;
+            --accent-tertiary: #ffba08;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2e3a4d;
+            --success: #22c55e;
+            --warning: #eab308;
+            --error: #ef4444;
+            --info: #3b82f6;
+            --gradient-fire: linear-gradient(135deg, #e85d04 0%, #f48c06 50%, #ffba08 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .bg-effects {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 100% 60% at 50% -10%, rgba(232, 93, 4, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 90%, rgba(244, 140, 6, 0.04) 0%, transparent 50%);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(12, 16, 23, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-fire);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--bg-primary);
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-text span {
+            color: var(--accent-primary);
+        }
+
+        .nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-item {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+
+        .nav-item.active {
+            color: var(--accent-primary);
+            background: rgba(232, 93, 4, 0.1);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 40px 0 24px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            background: var(--gradient-fire);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Stats Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 24px 0 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .select-box {
+            padding: 10px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            min-width: 160px;
+            cursor: pointer;
+        }
+
+        .select-box:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .search-input {
+            padding: 10px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+
+        .btn:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn.primary {
+            background: var(--gradient-fire);
+            color: var(--bg-primary);
+        }
+
+        .btn.primary:hover {
+            box-shadow: 0 4px 16px rgba(232, 93, 4, 0.3);
+        }
+
+        .result-count {
+            margin-left: auto;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Data Table */
+        .table-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(46, 58, 77, 0.5);
+            font-size: 14px;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .model-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .hardware-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(232, 93, 4, 0.1);
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--accent-secondary);
+        }
+
+        .dtype-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--info);
+        }
+
+        .metric {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+
+        .metric.high { color: var(--success); }
+        .metric.medium { color: var(--warning); }
+        .metric.low { color: var(--error); }
+
+        .cards-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .source-tag {
+            padding: 2px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        /* Detail Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(46, 58, 77, 0.3);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .detail-value {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 32px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .stats-row { grid-template-columns: 1fr 1fr; }
+            .filter-row { flex-direction: column; align-items: stretch; }
+            .filter-group { width: 100%; }
+            .select-box, .search-input { width: 100%; }
+            .nav { display: none; }
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .page-btn {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        .page-btn.active {
+            background: var(--gradient-fire);
+            border-color: transparent;
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0 12px;
+        }
+
+        .page-size-select {
+            padding: 6px 10px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects"></div>
+
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">NPU</div>
+                    <div class="logo-text">Ascend <span>Hub</span></div>
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-item">概览</a>
+                    <a href="performance.html" class="nav-item">性能测试</a>
+                    <a href="baseline.html" class="nav-item active">性能基线</a>
+                    <a href="contributors.html" class="nav-item">贡献者</a>
+                    <a href="assessment.html" class="nav-item">发版评估</a>
+                    <a href="https://github.com/vllm-project/vllm-ascend" target="_blank" class="nav-item">GitHub</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>性能 <span>基线数据</span></h1>
+            <p>华为昇腾 NPU 大模型推理性能基线数据，支持按模型、硬件、数据类型等条件筛选，帮助快速找到所需的性能数据</p>
+        </section>
+
+        <!-- Stats -->
+        <section class="stats-row" id="stats-row">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-models">--</div>
+                <div class="stat-label">模型种类</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-hardwares">--</div>
+                <div class="stat-label">硬件配置</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-records">--</div>
+                <div class="stat-label">测试记录</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-sources">--</div>
+                <div class="stat-label">数据来源</div>
+            </div>
+        </section>
+
+        <!-- Filters -->
+        <section class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <span class="filter-label">模型:</span>
+                    <select class="select-box" id="filter-model" onchange="filterData()">
+                        <option value="">全部模型</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">硬件:</span>
+                    <select class="select-box" id="filter-hardware" onchange="filterData()">
+                        <option value="">全部硬件</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">数据类型:</span>
+                    <select class="select-box" id="filter-dtype" onchange="filterData()">
+                        <option value="">全部</option>
+                        <option value="BF16">BF16</option>
+                        <option value="W8A8">W8A8</option>
+                        <option value="W4A8">W4A8</option>
+                        <option value="W4A8C8">W4A8C8</option>
+                        <option value="W8A8C8">W8A8C8</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">卡数:</span>
+                    <select class="select-box" id="filter-cards" onchange="filterData()">
+                        <option value="">全部</option>
+                        <option value="1">1 卡</option>
+                        <option value="2">2 卡</option>
+                        <option value="4">4 卡</option>
+                        <option value="8">8 卡</option>
+                        <option value="16">16 卡</option>
+                        <option value="32">32 卡</option>
+                        <option value="64">64 卡</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">来源:</span>
+                    <select class="select-box" id="filter-source" onchange="filterData()">
+                        <option value="">全部来源</option>
+                        <option value="vLLM">vLLM_Ascend</option>
+                        <option value="MindIE">MindIE</option>
+                    </select>
+                </div>
+
+                <input type="text" class="search-input" id="search-input" placeholder="搜索模型..." oninput="filterData()">
+
+                <button class="btn" onclick="showSyncModal()">数据同步</button>
+                <button class="btn primary" onclick="exportData()">导出数据</button>
+
+                <span class="result-count" id="result-count">共 0 条</span>
+            </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>模型</th>
+                        <th>硬件</th>
+                        <th>卡数</th>
+                        <th>数据类型</th>
+                        <th>输入/输出</th>
+                        <th>吞吐量 (t/s)</th>
+                        <th>单卡吞吐</th>
+                        <th>TTFT (ms)</th>
+                        <th>QPS</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="data-tbody">
+                    <tr>
+                        <td colspan="10">
+                            <div class="loading"><div class="spinner"></div>加载数据中...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <button class="page-btn" id="btn-prev" onclick="changePage(-1)">上一页</button>
+                <div id="page-numbers"></div>
+                <button class="page-btn" id="btn-next" onclick="changePage(1)">下一页</button>
+                <span class="page-info" id="page-info"></span>
+                <select class="page-size-select" id="page-size" onchange="changePageSize()">
+                    <option value="10">10条/页</option>
+                    <option value="20" selected>20条/页</option>
+                    <option value="50">50条/页</option>
+                    <option value="100">100条/页</option>
+                </select>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>数据来源于华为昇腾性能基线测试 · 仅供参考</p>
+        </div>
+    </footer>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">详细信息</div>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let allData = [];
+        let filteredData = [];
+        let currentPage = 1;
+        let pageSize = 20;
+
+        // 加载数据
+        async function loadData() {
+            // 先尝试从后端获取
+            try {
+                const res = await fetch(API_BASE + '/baseline');
+                const json = await res.json();
+                if (json.success && json.data) {
+                    allData = json.data;
+                    filteredData = allData;
+                    initFilters();
+                    renderTable();
+                    renderPagination();
+                    updateStats();
+                    return;
+                }
+            } catch (e) {
+                console.log('Backend not available, loading local data');
+            }
+
+            // 从本地文件加载
+            try {
+                const res = await fetch('data/baseline.json');
+                allData = await res.json();
+                filteredData = allData;
+                initFilters();
+                renderTable();
+                renderPagination();
+                updateStats();
+            } catch (e) {
+                document.getElementById('data-tbody').innerHTML = `
+                    <tr><td colspan="10" style="padding: 40px; text-align: center; color: var(--text-muted);">
+                        无法加载数据，请确保后端服务运行中或 data/baseline.json 存在
+                    </td></tr>
+                `;
+            }
+        }
+
+        // 初始化筛选器选项
+        function initFilters() {
+            const models = [...new Set(allData.map(d => d.model).filter(Boolean))].sort();
+            const hardwares = [...new Set(allData.map(d => d.hardware).filter(Boolean))].sort();
+
+            const modelSelect = document.getElementById('filter-model');
+            models.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m;
+                modelSelect.appendChild(opt);
+            });
+
+            const hwSelect = document.getElementById('filter-hardware');
+            hardwares.forEach(h => {
+                const opt = document.createElement('option');
+                opt.value = h;
+                opt.textContent = h;
+                hwSelect.appendChild(opt);
+            });
+        }
+
+        // 更新统计
+        function updateStats() {
+            const models = new Set(allData.map(d => d.model).filter(Boolean));
+            const hardwares = new Set(allData.map(d => d.hardware).filter(Boolean));
+            const sources = new Set(allData.map(d => d.source).filter(Boolean));
+
+            document.getElementById('stat-models').textContent = models.size;
+            document.getElementById('stat-hardwares').textContent = hardwares.size;
+            document.getElementById('stat-records').textContent = allData.length;
+            document.getElementById('stat-sources').textContent = sources.size;
+        }
+
+        // 筛选数据
+        function filterData() {
+            const model = document.getElementById('filter-model').value;
+            const hardware = document.getElementById('filter-hardware').value;
+            const dtype = document.getElementById('filter-dtype').value;
+            const cards = document.getElementById('filter-cards').value;
+            const source = document.getElementById('filter-source').value;
+            const search = document.getElementById('search-input').value.toLowerCase();
+
+            filteredData = allData.filter(d => {
+                if (model && d.model !== model) return false;
+                if (hardware && d.hardware !== hardware) return false;
+                if (dtype && d.dtype !== dtype) return false;
+                if (cards && d.cards !== parseInt(cards)) return false;
+                if (source && !d.source?.includes(source)) return false;
+                if (search && !d.model?.toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            // 重置到第一页
+            currentPage = 1;
+            renderTable();
+            renderPagination();
+        }
+
+        // 渲染表格
+        function renderTable() {
+            const tbody = document.getElementById('data-tbody');
+
+            // 计算当前页数据
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageData = filteredData.slice(start, end);
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="10" style="padding: 40px; text-align: center; color: var(--text-muted);">
+                        没有找到匹配的数据
+                    </td></tr>
+                `;
+                document.getElementById('pagination').style.display = 'none';
+            } else {
+                tbody.innerHTML = pageData.map((row, i) => {
+                    const globalIndex = start + i;  // 在 filteredData 中的实际索引
+                    const throughputClass = (row.throughput || 0) > 1000 ? 'high' : (row.throughput || 0) > 100 ? 'medium' : 'low';
+                    const io = `${row.input_tokens || '-'} / ${row.output_tokens || '-'}`;
+                    const sourceTag = row.source?.includes('vLLM') ? 'vLLM' : row.source?.includes('MindIE') ? 'MindIE' : '';
+
+                    return `
+                        <tr>
+                            <td>
+                                <div class="model-name">${row.model || '-'}</div>
+                                <span class="source-tag">${sourceTag}</span>
+                            </td>
+                            <td><span class="hardware-tag">${row.hardware || '-'}</span></td>
+                            <td><span class="cards-badge">${row.cards || 1} 卡</span></td>
+                            <td><span class="dtype-tag">${row.dtype || 'BF16'}</span></td>
+                            <td class="metric">${io}</td>
+                            <td><span class="metric ${throughputClass}">${formatNumber(row.throughput)}</span></td>
+                            <td class="metric">${formatNumber(row.single_card_throughput)}</td>
+                            <td class="metric">${row.ttft_ms ? row.ttft_ms.toFixed(1) : '-'}</td>
+                            <td class="metric">${row.qps ? row.qps.toFixed(2) : '-'}</td>
+                            <td>
+                                <button class="btn" onclick="showDetail(${globalIndex})">详情</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                document.getElementById('result-count').textContent = `共 ${filteredData.length} 条`;
+            }
+        }
+
+        // 渲染分页
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            const pagination = document.getElementById('pagination');
+
+            if (totalPages <= 1) {
+                pagination.style.display = 'none';
+                return;
+            }
+
+            pagination.style.display = 'flex';
+
+            // 更新按钮状态
+            document.getElementById('btn-prev').disabled = currentPage === 1;
+            document.getElementById('btn-next').disabled = currentPage === totalPages;
+
+            // 页码信息
+            const start = (currentPage - 1) * pageSize + 1;
+            const end = Math.min(currentPage * pageSize, filteredData.length);
+            document.getElementById('page-info').textContent = `${start}-${end} / ${filteredData.length} 条`;
+
+            // 生成页码按钮
+            const pageNumbers = document.getElementById('page-numbers');
+            pageNumbers.innerHTML = '';
+
+            // 显示的页码范围
+            let showStart = Math.max(1, currentPage - 2);
+            let showEnd = Math.min(totalPages, currentPage + 2);
+
+            // 始终显示第一页
+            if (showStart > 1) {
+                pageNumbers.innerHTML += `<button class="page-btn" onclick="goToPage(1)">1</button>`;
+                if (showStart > 2) {
+                    pageNumbers.innerHTML += `<span class="page-info">...</span>`;
+                }
+            }
+
+            for (let i = showStart; i <= showEnd; i++) {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                btn.textContent = i;
+                btn.onclick = () => goToPage(i);
+                pageNumbers.appendChild(btn);
+            }
+
+            // 始终显示最后一页
+            if (showEnd < totalPages) {
+                if (showEnd < totalPages - 1) {
+                    pageNumbers.innerHTML += `<span class="page-info">...</span>`;
+                }
+                pageNumbers.innerHTML += `<button class="page-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+        }
+
+        // 切换页码
+        function goToPage(page) {
+            currentPage = page;
+            renderTable();
+            renderPagination();
+            // 滚动到表格顶部
+            document.querySelector('.table-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function changePage(delta) {
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            const newPage = currentPage + delta;
+            if (newPage >= 1 && newPage <= totalPages) {
+                goToPage(newPage);
+            }
+        }
+
+        function changePageSize() {
+            pageSize = parseInt(document.getElementById('page-size').value);
+            currentPage = 1;
+            renderTable();
+            renderPagination();
+        }
+
+        // 显示详情
+        function showDetail(index) {
+            const row = filteredData[index];
+            if (!row) return;
+
+            document.getElementById('modal-title').textContent = row.model || '详细信息';
+
+            const raw = row._raw || row;
+            const details = [
+                ['模型名称', row.model],
+                ['硬件', row.hardware],
+                ['产品组合', raw.product],
+                ['卡数', row.cards],
+                ['数据类型', row.dtype],
+                ['并行策略', raw.parallel],
+                ['─', '─'],
+                ['输入 tokens', row.input_tokens],
+                ['输出 tokens', row.output_tokens],
+                ['总请求数', raw.total_requests],
+                ['最大并发', row.max_concurrent],
+                ['─', '─'],
+                ['输出吞吐 (t/s)', formatNumber(row.throughput)],
+                ['单卡吞吐 (t/s)', formatNumber(row.single_card_throughput)],
+                ['E2E吞吐 (t/s)', formatNumber(raw.e2e_tps)],
+                ['─', '─'],
+                ['TTFT 平均 (ms)', row.ttft_ms?.toFixed(2)],
+                ['TPOT 平均 (ms)', row.tpot_ms?.toFixed(2)],
+                ['E2E 时间 (s)', raw.e2e_time_s?.toFixed(2)],
+                ['QPS', row.qps?.toFixed(4)],
+                ['QPM', raw.qpm?.toFixed(2)],
+                ['─', '─'],
+                ['数据来源', row.source],
+                ['Sheet', row.sheet],
+            ];
+
+            document.getElementById('modal-body').innerHTML = details.map(([label, value]) => {
+                if (label === '─') {
+                    return '<div style="height: 1px; background: var(--border-color); margin: 8px 0;"></div>';
+                }
+                return `
+                    <div class="detail-row">
+                        <span class="detail-label">${label}</span>
+                        <span class="detail-value">${value ?? '-'}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('modal-overlay').classList.add('show');
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== document.getElementById('modal-overlay')) return;
+            document.getElementById('modal-overlay').classList.remove('show');
+        }
+
+        // 导出数据
+        function exportData() {
+            const model = document.getElementById('filter-model').value;
+            const hardware = document.getElementById('filter-hardware').value;
+            const dtype = document.getElementById('filter-dtype').value;
+            const cards = document.getElementById('filter-cards').value;
+
+            let data = allData.filter(d => {
+                if (model && d.model !== model) return false;
+                if (hardware && d.hardware !== hardware) return false;
+                if (dtype && d.dtype !== dtype) return false;
+                if (cards && d.cards !== parseInt(cards)) return false;
+                return true;
+            });
+
+            const headers = ['模型', '硬件', '卡数', '数据类型', '输入', '输出', '吞吐量', '单卡吞吐', 'TTFT', 'QPS', '来源'];
+            const csv = [
+                headers.join(','),
+                ...data.map(d => [
+                    d.model, d.hardware, d.cards, d.dtype,
+                    d.input_tokens, d.output_tokens,
+                    d.throughput, d.single_card_throughput,
+                    d.ttft_ms, d.qps, d.source
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `baseline_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 格式化数字
+        function formatNumber(n) {
+            if (n === null || n === undefined) return '-';
+            if (n >= 10000) return (n / 1000).toFixed(1) + 'k';
+            if (n >= 1000) return n.toFixed(0);
+            return n.toFixed(1);
+        }
+
+        // ==================== 数据同步功能 ====================
+
+        async function showSyncModal() {
+            const modal = document.createElement('div');
+            modal.id = 'sync-modal';
+            modal.innerHTML = `
+                <div class="modal-overlay show" onclick="closeSyncModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()" style="max-width: 700px;">
+                        <div class="modal-header">
+                            <div class="modal-title">数据同步管理</div>
+                            <button class="modal-close" onclick="closeSyncModal()">&times;</button>
+                        </div>
+                        <div class="modal-body" id="sync-modal-body">
+                            <div class="loading"><div class="spinner"></div>加载中...</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            await loadSyncStatus();
+        }
+
+        function closeSyncModal(event) {
+            if (event && event.target.id !== 'sync-modal') return;
+            const modal = document.getElementById('sync-modal');
+            if (modal) modal.remove();
+        }
+
+        async function loadSyncStatus() {
+            const body = document.getElementById('sync-modal-body');
+
+            try {
+                const res = await fetch(API_BASE + '/sync/status');
+                const data = await res.json();
+
+                if (!data.success) {
+                    body.innerHTML = `<p style="color: var(--error);">获取状态失败</p>`;
+                    return;
+                }
+
+                body.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 500; margin-bottom: 8px;">监控目录</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-secondary); background: var(--bg-secondary); padding: 8px 12px; border-radius: 6px;">
+                            ${data.watch_dir}
+                        </div>
+                        <div style="margin-top: 8px; font-size: 12px; color: ${data.watch_dir_exists ? 'var(--success)' : 'var(--error)'};">
+                            ${data.watch_dir_exists ? '✓ 目录存在' : '✗ 目录不存在'}
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-weight: 500; margin-bottom: 8px;">
+                            数据文件 (${data.total_files} 个文件，${data.synced_files} 个已同步)
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;">
+                            ${data.files.map(f => `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-secondary); border-radius: 6px; border: 1px solid ${f.synced ? 'var(--success)' : 'var(--border-color)'};">
+                                    <div>
+                                        <div style="font-size: 13px; font-weight: 500;">${f.name}</div>
+                                        <div style="font-size: 11px; color: var(--text-muted);">
+                                            ${f.size} KB · ${f.modified}
+                                            ${f.synced ? `· 已同步 ${f.sync_time?.split('T')[0] || ''} (${f.records} 条)` : ''}
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; gap: 6px;">
+                                        ${f.synced
+                                            ? `<span style="color: var(--success); font-size: 12px;">✓ 已同步</span>`
+                                            : `<button class="btn" style="padding: 4px 10px; font-size: 12px;" onclick="syncFile('${f.path}')">同步</button>`
+                                        }
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--border-color);">
+                        <button class="btn" onclick="closeSyncModal()">关闭</button>
+                        <button class="btn primary" onclick="scanAll()">扫描并同步全部</button>
+                    </div>
+                `;
+            } catch (e) {
+                body.innerHTML = `<p style="color: var(--error);">请求失败: ${e.message}</p>`;
+            }
+        }
+
+        async function syncFile(filepath) {
+            const btn = event.target;
+            btn.textContent = '同步中...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(API_BASE + '/sync/file', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ path: filepath })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    btn.outerHTML = `<span style="color: var(--success); font-size: 12px;">✓ ${data.records} 条</span>`;
+                    // 刷新主数据
+                    await loadData();
+                } else {
+                    btn.textContent = '失败';
+                    btn.style.color = 'var(--error)';
+                }
+            } catch (e) {
+                btn.textContent = '错误';
+                btn.style.color = 'var(--error)';
+            }
+        }
+
+        async function scanAll() {
+            const btn = event.target;
+            btn.textContent = '扫描中...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(API_BASE + '/sync/scan', { method: 'POST' });
+                const data = await res.json();
+
+                if (data.success) {
+                    btn.textContent = `完成 (${data.total} 条)`;
+                    // 刷新
+                    await loadSyncStatus();
+                    await loadData();
+                } else {
+                    btn.textContent = '失败';
+                }
+            } catch (e) {
+                btn.textContent = '错误';
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>
